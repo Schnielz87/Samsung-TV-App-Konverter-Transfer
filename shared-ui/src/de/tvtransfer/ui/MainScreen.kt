@@ -260,16 +260,17 @@ private fun TargetCard(s: UiState, c: TransferController) {
                     "auf einen eigenen Webspace (HTTPS) und reichen Sie die Web-Adresse im Titan-OS-Partner-Portal ein.",
                 color = Brand.text, fontSize = 14.sp,
             )
-            Text(
-                "1. Web-App unten erzeugen (Knopf „Web-App erzeugen“). 2. Inhalt der .zip auf Ihren Webspace hochladen. " +
-                    "3. Unter partners.titanos.tv (kostenlos) registrieren. 4. „Add new app“: Web-Adresse + Grafiken einreichen. " +
-                    "5. Nach Prüfung und Freigabe erscheint die App auf allen Titan-OS-Fernsehern. Kurzanleitung liegt in der .zip.",
-                color = Brand.muted, fontSize = 13.sp,
-            )
-            Text(
-                "Schneller Weg ohne Portal: Einen Android-TV-Stick (Fire TV, Google TV) an den Fernseher anschließen und im " +
-                    "Reiter „Android TV“ direkt übertragen.",
-                color = Brand.muted, fontSize = 13.sp,
+            DevGuide(
+                "Anleitung: App bei Philips Titan OS einreichen (Schritt für Schritt)",
+                listOf(
+                    "Unten auf „Web-App erzeugen (.zip)“ tippen und die .zip speichern.",
+                    "Den Inhalt der .zip auf einen eigenen Webspace laden (HTTPS), sodass die Startseite unter einer Adresse wie https://ihre-domain.de/app/ erreichbar ist.",
+                    "Am PC/Handy unter partners.titanos.tv (kostenlos) als Partner registrieren.",
+                    "Im Partner-Portal „Add new app“: die Web-Adresse (Test-URL), Testzugang/DRM-Infos und Grafiken (Symbol, Beschreibung) angeben.",
+                    "Titan OS prüft die App (Wiedergabe, Fernbedienung). Gemeldete Punkte beheben.",
+                    "Produktions-Adresse einreichen, Geschäftsbedingungen festlegen – nach Freigabe ist die App auf allen Titan-OS-Fernsehern verfügbar.",
+                ),
+                note = "Schneller ohne Portal: einen Android-TV-Stick (Fire TV, Google TV) an den Fernseher anschließen und im Reiter „Android TV“ direkt übertragen. Eine Kurzanleitung liegt auch in der erzeugten .zip (TITAN-OS-EINREICHEN.txt).",
             )
             return@Section
         }
@@ -324,21 +325,34 @@ private fun TargetCard(s: UiState, c: TransferController) {
                 value = s.lgPassphrase, onValueChange = c::setLgPassphrase, singleLine = true,
                 label = { Text("Passphrase aus der App „Developer Mode“ am LG-Fernseher") }, modifier = Modifier.fillMaxWidth(),
             )
-            Text(
-                "Einmalig am LG-Fernseher: 1. Im LG Content Store die App „Developer Mode“ installieren. " +
-                    "2. Darin mit einem kostenlosen LG-Entwicklerkonto anmelden (webostv.developer.lge.com). " +
-                    "3. „Dev Mode Status“ EIN → Fernseher startet neu. 4. Developer Mode erneut öffnen, „Key Server“ EIN. " +
-                    "5. Die angezeigte Passphrase (6 Zeichen) oben eintragen. Der Entwicklermodus läuft nach 50 Stunden ab und muss in der App verlängert werden.",
-                color = Brand.muted, fontSize = 13.sp,
+            DevGuide(
+                "Anleitung: Entwicklermodus am LG-Fernseher einschalten (einmalig)",
+                listOf(
+                    "Fernseher und dieses Gerät müssen im selben WLAN sein.",
+                    "Vorab am PC/Handy ein kostenloses LG-Entwicklerkonto anlegen: webostv.developer.lge.com → „Sign Up“.",
+                    "Am Fernseher den „LG Content Store“ öffnen, nach „Developer Mode“ suchen und die App installieren.",
+                    "Die App „Developer Mode“ öffnen und mit Ihrem LG-Konto anmelden.",
+                    "„Dev Mode Status“ auf EIN stellen – der Fernseher startet neu.",
+                    "„Developer Mode“ erneut öffnen und „Key Server“ auf EIN stellen.",
+                    "Die angezeigte 6-stellige Passphrase oben in das Feld eintragen.",
+                    "Hier „Im WLAN suchen“ drücken (oder IP eingeben), Fernseher wählen und übertragen.",
+                ),
+                note = "Der LG-Entwicklermodus läuft nach ca. 50 Stunden ab. Zum Verlängern in der App „Developer Mode“ auf „Extend“ (bzw. „Dev Mode Session verlängern“) tippen. Darüber installierte Apps bleiben nur, solange der Modus aktiv ist.",
             )
         } else if (s.platform == TargetPlatform.ANDROID_TV) {
             HorizontalDivider(color = Brand.border)
-            Text(
-                "Philips, Sony, TCL & Co. mit Android TV / Google TV sowie Fire TV Stick: Einstellungen → Geräteeinstellungen/Info → " +
-                    "7× auf „Build“ bzw. den Gerätenamen tippen → Entwickleroptionen → „USB-Debugging“ bzw. „ADB-Debugging“ EIN " +
-                    "(manche Philips-Modelle: zusätzlich „Netzwerk-Debugging“). Beim ersten Übertragen „USB-Debugging zulassen?“ mit „Immer zulassen“ bestätigen. " +
-                    "Philips mit Titan OS: eigener Reiter „Titan OS“. Nicht unterstützt: VIDAA (Hisense), Roku, Panasonic „my Home Screen“ – dort lassen sich keine eigenen Apps installieren (Lösung: Android-TV-Stick anschließen).",
-                color = Brand.muted, fontSize = 13.sp,
+            DevGuide(
+                "Anleitung: Entwicklermodus am Android-TV / Fire TV einschalten (einmalig)",
+                listOf(
+                    "Fernseher bzw. Stick und dieses Gerät müssen im selben WLAN sein.",
+                    "Android TV / Google TV: Einstellungen → System → Info (bzw. Geräteeinstellungen → Info). Fire TV: Einstellungen → Mein Fire TV → Info/Über.",
+                    "7× hintereinander auf „Build-Nummer“ bzw. den Gerätenamen tippen, bis „Sie sind jetzt Entwickler“ erscheint.",
+                    "Zurück → „Entwickleroptionen“ öffnen und „USB-Debugging“ bzw. „ADB-Debugging“ auf EIN stellen.",
+                    "Nur bei manchen Philips-/Sony-Modellen zusätzlich: „Netzwerk-Debugging“ bzw. „WLAN-Debugging“ auf EIN.",
+                    "Hier „Im WLAN suchen“ drücken (oder IP eingeben), Gerät wählen und übertragen.",
+                    "Beim ersten Übertragen erscheint am Fernseher „USB-Debugging zulassen?“ – „Immer von diesem Computer zulassen“ anhaken und OK.",
+                ),
+                note = "Philips mit Titan OS: eigener Reiter „Titan OS“. Nicht unterstützt: VIDAA (Hisense), Roku, Panasonic „my Home Screen“ – dort hilft nur ein Android-TV-Stick am Fernseher.",
             )
         }
     }
@@ -365,19 +379,35 @@ private fun ModelPicker(s: UiState, c: TransferController) {
 
 @Composable
 private fun DevModeHelp(s: UiState) {
-    var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = !open }) { Text(if (open) "Anleitung Entwicklermodus ausblenden" else "Anleitung: Entwicklermodus am Fernseher einschalten (einmalig)") }
-    if (open) {
-        val ip = s.ownAddresses.firstOrNull() ?: "(IP dieses Geräts)"
+    val ip = s.ownAddresses.firstOrNull() ?: "(IP dieses Geräts)"
+    DevGuide(
+        "Anleitung: Entwicklermodus am Samsung-Fernseher einschalten (einmalig)",
         listOf(
             "Fernseher und dieses Gerät müssen im selben WLAN/Netz sein.",
-            "Am Fernseher \"Apps\" öffnen (bei neueren Modellen: Home → Apps).",
-            "Auf der Fernbedienung nacheinander 1 2 3 4 5 drücken (bei Fernbedienung ohne Zahlen: Ziffernfeld über die 123-Taste).",
-            "Entwicklermodus auf EIN stellen und als \"Host PC IP\" diese Adresse eintragen: $ip",
+            "Am Fernseher „Apps“ öffnen (bei neueren Modellen: Home → Apps).",
+            "Auf der Fernbedienung nacheinander 1 2 3 4 5 drücken (Fernbedienung ohne Zahlen: Ziffernfeld über die 123-Taste öffnen).",
+            "„Developer mode“ auf EIN stellen.",
+            "Als „Host PC IP“ diese Adresse eintragen: $ip",
             "OK drücken und den Fernseher komplett neu starten (Ein/Aus-Taste ca. 3 Sekunden gedrückt halten, bis das Samsung-Logo erscheint).",
-            "Hier \"Im WLAN suchen\" drücken. Fertig – das ist nur einmal nötig.",
-        ).forEachIndexed { i, t -> Text("${i + 1}. $t", color = Brand.text, fontSize = 13.sp) }
-        if (s.ownAddresses.size > 1) Text("Dieses Gerät hat mehrere Adressen: ${s.ownAddresses.joinToString()} – nehmen Sie die aus dem Heimnetz.", color = Brand.muted, fontSize = 12.sp)
+            "Hier „Im WLAN suchen“ drücken und den Fernseher auswählen. Fertig – das ist nur einmal nötig.",
+        ),
+        note = if (s.ownAddresses.size > 1) "Dieses Gerät hat mehrere Adressen: ${s.ownAddresses.joinToString()} – nehmen Sie die aus Ihrem Heimnetz (meist 192.168.…)." else null,
+    )
+}
+
+/** Einheitliche, ausklappbare Schritt-für-Schritt-Anleitung je Reiter. */
+@Composable
+private fun DevGuide(buttonText: String, steps: List<String>, note: String? = null) {
+    var open by remember(buttonText) { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }) { Text((if (open) "▴ " else "▾ ") + buttonText) }
+    if (open) {
+        steps.forEachIndexed { i, t ->
+            Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 2.dp)) {
+                Text("${i + 1}.", color = Brand.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp))
+                Text(t, color = Brand.text, fontSize = 13.sp)
+            }
+        }
+        note?.let { Text(it, color = Brand.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
     }
 }
 

@@ -1,32 +1,33 @@
-# Einmalig: Fernseher vorbereiten
-Fernseher und Handy bzw. PC müssen im selben WLAN sein.
-Am Fernseher die Home-Taste drücken, unten ganz links "Apps" öffnen. Auf diesem Bildschirm bleiben (keine App anwählen).
-1 2 3 4 5 eingeben: mit Zifferntasten direkt; bei der schmalen Fernbedienung die Taste "123" drücken bzw. gedrückt halten und die Ziffern im Bildschirm-Ziffernfeld wählen; alternativ in der SmartThings-App auf dem Handy (Fernbedienung → 123).
-Im Fenster "Entwicklermodus" den Schalter auf EIN stellen und bei "Host PC IP" die IP-Adresse eintragen, die TV-App-Transfer unter "Wohin?" beim Fernseher anzeigt (die IP DIESES Geräts). OK drücken.
-Fernseher richtig neu starten: Ein/Aus-Taste der Fernbedienung gedrückt halten, bis das Samsung-Logo erscheint.
-Wichtig: Am Fernseher kann immer nur eine IP stehen. Wechseln Sie zwischen Handy und PC, muss die IP dort umgestellt werden.
+# So funktioniert es – Überblick
+Oben wählen Sie den Reiter für Ihren Fernseher: Samsung, LG, Android TV oder Titan OS. Die App macht dann automatisch das Richtige für dieses System (das passende Dateiformat bzw. den direkten Weg).
+Dann: 1. Was? Datei, installierte App vom Handy oder Webadresse wählen. 2. Wohin? Fernseher/Gerät wählen. 3. Übertragen.
 
-# Einmalig: Samsung-Konto
-Sie brauchen ein kostenloses Samsung-Konto (falls nicht vorhanden: auf account.samsung.com anlegen).
-Bei der ersten Installation öffnet sich die Samsung-Anmeldung im Browser. Dort anmelden und danach zur App zurückkehren – das Zertifikat wird dann automatisch erstellt und gespeichert.
-Werbe- oder Tracking-Filter (Privates DNS, AdGuard, Pi-hole) können die Samsung-Adressen blockieren. Die App umgeht das in der Regel selbst; sonst den Filter für die Einrichtung kurz ausschalten.
+# Entwicklermodus freischalten (einmalig – je Fernseher verschieden!)
+Jeder Fernseher muss einmalig freigeschaltet werden, und das geht bei jedem Hersteller anders. Die genaue Schritt-für-Schritt-Anleitung für IHREN Fernseher steht weiter unten im Schritt "Wohin?", sobald der passende Reiter gewählt ist ("Anleitung: Entwicklermodus … einschalten"). Kurzüberblick:
+Samsung (Tizen): "Apps" öffnen, auf der Fernbedienung 1 2 3 4 5 drücken, Entwicklermodus EIN, Host-IP eintragen, Fernseher neu starten.
+LG (webOS): App "Developer Mode" aus dem LG Content Store installieren, mit kostenlosem LG-Konto anmelden, Dev Mode EIN, neu starten, Key Server EIN, Passphrase in die App eintragen.
+Android TV / Google TV / Fire TV (Philips, Sony, TCL, Panasonic …): Einstellungen → Info → 7× auf die Build-Nummer tippen, dann Entwickleroptionen → USB-/ADB-Debugging EIN.
+Titan OS (Philips): hat KEINEN Entwicklermodus – die erzeugte Web-App wird über das offizielle Partner-Portal partners.titanos.tv eingereicht (oder einen Android-TV-Stick anschließen).
+
+# Nur bei Samsung: Samsung-Konto
+Für Samsung brauchen Sie ein kostenloses Samsung-Konto (account.samsung.com). Bei der ersten Installation öffnet sich die Samsung-Anmeldung im Browser; danach wird das Zertifikat automatisch erstellt und gespeichert.
+Werbe-/Tracking-Filter (Privates DNS, AdGuard, Pi-hole) können die Samsung-Adressen blockieren. Die App umgeht das meist selbst; sonst den Filter für die Einrichtung kurz ausschalten.
 
 # Jedes Mal: App auf den Fernseher bringen
-1. Was? Datei wählen (APK, .wgt), eine installierte App vom Handy wählen oder eine Webadresse eingeben. Die App zeigt sofort, ob sie für Samsung umwandelbar ist (grüner Punkt).
-2. Wohin? "Im WLAN suchen" drücken und den Fernseher antippen. Erscheint ein gelber Hinweis, diesen zuerst erledigen (meist: falsche IP am Fernseher).
-3. Modelljahr prüfen (wird meist automatisch erkannt). Beim ersten Mal bestätigen Sie einmalig, dass Sie die Rechte an der gewählten Software haben.
-4. "Auf den Samsung-Fernseher übertragen" drücken. Beim ersten Mal öffnet sich die Samsung-Anmeldung – anmelden, zurück zur App, warten.
-5. Fertig, wenn "ist auf dem Fernseher installiert" erscheint. Die App finden Sie am Fernseher unter Apps (ganz unten / in der App-Leiste).
+1. Reiter für Ihren Fernseher wählen (Samsung, LG, Android TV, Titan OS).
+2. Was? Datei (APK, .wgt …), installierte App vom Handy oder Webadresse wählen. Die App zeigt sofort mit einem farbigen Punkt, ob es geht.
+3. Wohin? "Im WLAN suchen" und das Gerät antippen (bei Titan OS entfällt das – dort wird die Web-App eingereicht). Gelbe Hinweise zuerst erledigen.
+4. Übertragen – bzw. bei Titan OS "Web-App erzeugen". Beim ersten Mal bestätigen Sie einmalig, dass Sie die Rechte an der gewählten App haben.
+5. Fertig, wenn "ist auf dem Fernseher installiert" erscheint.
 
 # Nur konvertieren (ohne Fernseher)
-Datei wählen und "Konvertieren (.wgt speichern)" tippen. Sie erhalten eine fertige Samsung-App-Datei. Ist bereits ein Samsung-Zertifikat vorhanden, ist sie signiert und auf Ihren freigegebenen Fernsehern installierbar.
+"Konvertieren" bzw. "Web-App erzeugen" speichert die fertige Datei (.wgt für Samsung, .ipk für LG, .zip für Titan OS) zum Weitergeben. Ist bei Samsung schon ein Zertifikat vorhanden, ist die Datei signiert.
 Im Analysebericht sehen Sie, welche Teile der App übertragbar (grün), eingeschränkt (gelb) oder nicht portierbar (rot) sind.
 
-# Android-Stick (Fire TV, Google TV) statt Samsung
-Für Apps, die nicht umwandelbar sind: Am Stick Einstellungen → Mein Fire TV → Info → 7× auf den Namen tippen → Entwickleroptionen → ADB-Debugging EIN.
-In der App "Im WLAN suchen", den Android-Stick wählen, übertragen. Am Fernseher "USB-Debugging zulassen" mit "Immer zulassen" bestätigen.
+# Android-Stick (für Fernseher ohne Entwicklermodus)
+Titan OS, VIDAA (Hisense), Roku und Panasonic "my Home Screen" erlauben keine eigenen Apps. Dort hilft ein Android-TV-Stick (Fire TV, Google TV) am HDMI-Eingang: Reiter "Android TV" wählen, am Stick die Entwickleroptionen aktivieren (Einstellungen → Info → 7× auf den Namen tippen → ADB-Debugging EIN) und übertragen.
 
 # Wenn etwas nicht klappt
 Unten im Protokoll auf "Kopieren" tippen und den Text an den Support schicken.
-"Verbindung beendet / nur das Gerät mit der IP … herein": IP am Fernseher stimmt nicht – siehe "Fernseher vorbereiten".
-"Zertifikat passt nicht": Unter "Wohin?" erneut übertragen und bei Samsung anmelden; das Zertifikat wird neu erstellt.
+"Verbindung beendet / nur das Gerät mit der IP … herein": IP am Fernseher stimmt nicht – siehe die Anleitung im Reiter unter "Wohin?".
+"Zertifikat passt nicht" (nur Samsung): Unter "Wohin?" erneut übertragen und bei Samsung anmelden; das Zertifikat wird neu erstellt.
