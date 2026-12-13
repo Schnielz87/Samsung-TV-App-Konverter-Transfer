@@ -284,6 +284,10 @@ private fun TargetCard(s: UiState, c: TransferController) {
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = { c.addHost(ip) }, enabled = ip.isNotBlank() && !s.busy) { Text("Hinzufügen") }
         }
+        Text(
+            "Tipp: Meist findet „Im WLAN suchen“ das Gerät von selbst – die IP müssen Sie dann nicht eingeben. " + ipHint(s.platform),
+            color = Brand.muted, fontSize = 12.sp,
+        )
         val shown = s.devices.filter { it.kind == s.platform.deviceKind }
         if (shown.isEmpty()) Text("Noch kein ${s.platform.title}-Gerät gefunden. Gerät einschalten und \"Im WLAN suchen\" drücken." +
             (if (s.devices.isNotEmpty()) " (Andere gefundene Geräte sehen Sie in den anderen Reitern.)" else ""), color = Brand.muted, fontSize = 13.sp)
@@ -335,7 +339,8 @@ private fun TargetCard(s: UiState, c: TransferController) {
                     "„Dev Mode Status“ auf EIN stellen – der Fernseher startet neu.",
                     "„Developer Mode“ erneut öffnen und „Key Server“ auf EIN stellen.",
                     "Die angezeigte 6-stellige Passphrase oben in das Feld eintragen.",
-                    "Hier „Im WLAN suchen“ drücken (oder IP eingeben), Fernseher wählen und übertragen.",
+                    "Hier „Im WLAN suchen“ drücken – der Fernseher erscheint meist automatisch. Falls nicht, die IP eingeben: am LG-Fernseher unter Einstellungen → Verbindung/Netzwerk → WLAN-Verbindung → Erweiterte Einstellungen.",
+                    "Fernseher auswählen und übertragen.",
                 ),
                 note = "Der LG-Entwicklermodus läuft nach ca. 50 Stunden ab. Zum Verlängern in der App „Developer Mode“ auf „Extend“ (bzw. „Dev Mode Session verlängern“) tippen. Darüber installierte Apps bleiben nur, solange der Modus aktiv ist.",
             )
@@ -349,7 +354,8 @@ private fun TargetCard(s: UiState, c: TransferController) {
                     "7× hintereinander auf „Build-Nummer“ bzw. den Gerätenamen tippen, bis „Sie sind jetzt Entwickler“ erscheint.",
                     "Zurück → „Entwickleroptionen“ öffnen und „USB-Debugging“ bzw. „ADB-Debugging“ auf EIN stellen.",
                     "Nur bei manchen Philips-/Sony-Modellen zusätzlich: „Netzwerk-Debugging“ bzw. „WLAN-Debugging“ auf EIN.",
-                    "Hier „Im WLAN suchen“ drücken (oder IP eingeben), Gerät wählen und übertragen.",
+                    "Hier „Im WLAN suchen“ drücken – das Gerät erscheint meist automatisch. Falls nicht, die IP-Adresse eingeben: Fire TV: Einstellungen → Mein Fire TV → Info → Netzwerk (Zeile „IP-Adresse“); Android/Google TV: Einstellungen → Netzwerk & Internet → auf das verbundene WLAN tippen.",
+                    "Gerät auswählen und übertragen.",
                     "Beim ersten Übertragen erscheint am Fernseher „USB-Debugging zulassen?“ – „Immer von diesem Computer zulassen“ anhaken und OK.",
                 ),
                 note = "Philips mit Titan OS: eigener Reiter „Titan OS“. Nicht unterstützt: VIDAA (Hisense), Roku, Panasonic „my Home Screen“ – dort hilft nur ein Android-TV-Stick am Fernseher.",
@@ -393,6 +399,18 @@ private fun DevModeHelp(s: UiState) {
         ),
         note = if (s.ownAddresses.size > 1) "Dieses Gerät hat mehrere Adressen: ${s.ownAddresses.joinToString()} – nehmen Sie die aus Ihrem Heimnetz (meist 192.168.…)." else null,
     )
+}
+
+/** Wo man die IP-Adresse des jeweiligen Geräts am Fernseher findet. */
+private fun ipHint(p: TargetPlatform): String = when (p) {
+    TargetPlatform.SAMSUNG ->
+        "IP des Fernsehers (falls nötig): Einstellungen → Allgemein → Netzwerk → Netzwerkstatus → IP-Einstellungen."
+    TargetPlatform.LG ->
+        "IP des Fernsehers (falls nötig): Einstellungen → Verbindung/Netzwerk → WLAN-Verbindung → Erweiterte Einstellungen."
+    TargetPlatform.ANDROID_TV ->
+        "IP des Geräts: Fire TV: Einstellungen → Mein Fire TV → Info → Netzwerk (Zeile „IP-Adresse“). " +
+            "Android/Google TV: Einstellungen → Netzwerk & Internet → auf das verbundene WLAN tippen → „IP-Adresse“."
+    TargetPlatform.TITAN_OS -> ""
 }
 
 /** Einheitliche, ausklappbare Schritt-für-Schritt-Anleitung je Reiter. */
