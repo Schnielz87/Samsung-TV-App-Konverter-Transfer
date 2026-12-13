@@ -35,7 +35,7 @@ object Legal {
 
     /** Positionierung – so (und nur so) wird das Produkt beschrieben. */
     const val POSITIONING =
-        "Deployment- und Kompatibilitätswerkzeug für vom Nutzer rechtmäßig bereitgestellte Anwendungen auf unterstützten Smart-TV-Geräten (Samsung, LG, Android TV)."
+        "Deployment- und Kompatibilitätswerkzeug für vom Nutzer rechtmäßig bereitgestellte Anwendungen auf unterstützten Smart-TV-Geräten (Samsung, LG, Android TV, Philips Titan OS)."
 
     /** Wortlaut der Rechte-Bestätigung (Bestandteil der Nutzungsbedingungen). */
     const val RIGHTS_CONFIRMATION =

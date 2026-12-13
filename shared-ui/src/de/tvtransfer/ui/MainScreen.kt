@@ -144,7 +144,7 @@ private fun Header() {
     Column {
         Text("TV-App-Transfer", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Brand.text)
         Text(Legal.POSITIONING, color = Brand.muted, fontSize = 14.sp)
-        Text("Kompatibel mit ausgewählten Samsung- und LG-Smart-TVs sowie Android-TV-Geräten (Philips, Sony, TCL …).", color = Brand.muted, fontSize = 12.sp)
+        Text("Kompatibel mit Samsung- und LG-Smart-TVs, Android-TV-Geräten (Philips, Sony, TCL …) und Philips Titan OS (über das Partner-Portal).", color = Brand.muted, fontSize = 12.sp)
     }
 }
 
@@ -252,6 +252,27 @@ private fun SourceCard(s: UiState, c: TransferController, host: UiHost, dropHigh
 @Composable
 private fun TargetCard(s: UiState, c: TransferController) {
     Section("Wohin?", 2) {
+        if (!s.platform.needsDevice) {
+            // Titan OS: kein Gerät im Heimnetz – die fertige Web-App wird über das Partner-Portal eingereicht
+            Text(
+                "Philips Titan OS hat keinen Entwicklermodus – eine direkte Installation auf einen einzelnen Fernseher ist " +
+                    "nicht vorgesehen. Der offizielle Weg: Erzeugen Sie unten die HTML-Web-App (.zip), laden Sie deren Inhalt " +
+                    "auf einen eigenen Webspace (HTTPS) und reichen Sie die Web-Adresse im Titan-OS-Partner-Portal ein.",
+                color = Brand.text, fontSize = 14.sp,
+            )
+            Text(
+                "1. Web-App unten erzeugen (Knopf „Web-App erzeugen“). 2. Inhalt der .zip auf Ihren Webspace hochladen. " +
+                    "3. Unter partners.titanos.tv (kostenlos) registrieren. 4. „Add new app“: Web-Adresse + Grafiken einreichen. " +
+                    "5. Nach Prüfung und Freigabe erscheint die App auf allen Titan-OS-Fernsehern. Kurzanleitung liegt in der .zip.",
+                color = Brand.muted, fontSize = 13.sp,
+            )
+            Text(
+                "Schneller Weg ohne Portal: Einen Android-TV-Stick (Fire TV, Google TV) an den Fernseher anschließen und im " +
+                    "Reiter „Android TV“ direkt übertragen.",
+                color = Brand.muted, fontSize = 13.sp,
+            )
+            return@Section
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = c::scan, enabled = !s.scanning && !s.busy) { Text(if (s.scanning) "Suche läuft …" else "Im WLAN suchen") }
         }
@@ -316,7 +337,7 @@ private fun TargetCard(s: UiState, c: TransferController) {
                 "Philips, Sony, TCL & Co. mit Android TV / Google TV sowie Fire TV Stick: Einstellungen → Geräteeinstellungen/Info → " +
                     "7× auf „Build“ bzw. den Gerätenamen tippen → Entwickleroptionen → „USB-Debugging“ bzw. „ADB-Debugging“ EIN " +
                     "(manche Philips-Modelle: zusätzlich „Netzwerk-Debugging“). Beim ersten Übertragen „USB-Debugging zulassen?“ mit „Immer zulassen“ bestätigen. " +
-                    "Nicht unterstützt: Fernseher mit Titan OS, VIDAA (Hisense) oder Roku – dort lassen sich keine eigenen Apps installieren.",
+                    "Philips mit Titan OS: eigener Reiter „Titan OS“. Nicht unterstützt: VIDAA (Hisense), Roku, Panasonic „my Home Screen“ – dort lassen sich keine eigenen Apps installieren (Lösung: Android-TV-Stick anschließen).",
                 color = Brand.muted, fontSize = 13.sp,
             )
         }
@@ -365,20 +386,29 @@ private fun DevModeHelp(s: UiState) {
 private fun ActionCard(s: UiState, c: TransferController, host: UiHost) {
     Section("Übertragen", 3) {
         val target = s.selected
-        val label = when {
-            target == null -> "Übertragen"
-            target.kind == DeviceKind.ANDROID_STICK -> "Auf das Android-TV-Gerät übertragen"
-            target.kind == DeviceKind.LG_TV -> "Auf den LG-Fernseher übertragen"
-            else -> "Auf den Samsung-Fernseher übertragen"
-        }
+        val supported = s.analysis?.let { s.platform.support(it).first } == true
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = c::transfer, enabled = !s.busy && target != null,
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.ok, contentColor = Brand.bg),
-            ) { Text(label, fontWeight = FontWeight.Bold) }
-            val exportable = s.analysis?.let { s.platform.fileExt != null && s.platform.support(it).first && !(s.platform == TargetPlatform.SAMSUNG && it.type == SourceType.TIZEN_PACKAGE) } == true
-            if (exportable)
-                OutlinedButton(onClick = { host.exportWgt(false) }, enabled = !s.busy) { Text("Konvertieren (.${s.platform.fileExt} speichern)") }
+            if (!s.platform.needsDevice) {
+                // Titan OS: kein Gerät – fertige Web-App erzeugen (zum Einreichen)
+                Button(
+                    onClick = { host.exportWgt(false) }, enabled = !s.busy && supported,
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.ok, contentColor = Brand.bg),
+                ) { Text("Web-App erzeugen (.zip)", fontWeight = FontWeight.Bold) }
+            } else {
+                val label = when (target?.kind) {
+                    DeviceKind.ANDROID_STICK -> "Auf das Android-TV-Gerät übertragen"
+                    DeviceKind.LG_TV -> "Auf den LG-Fernseher übertragen"
+                    DeviceKind.SAMSUNG_TV -> "Auf den Samsung-Fernseher übertragen"
+                    null -> "Übertragen"
+                }
+                Button(
+                    onClick = c::transfer, enabled = !s.busy && target != null,
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.ok, contentColor = Brand.bg),
+                ) { Text(label, fontWeight = FontWeight.Bold) }
+                val exportable = supported && s.platform.fileExt != null && !(s.platform == TargetPlatform.SAMSUNG && s.analysis?.type == SourceType.TIZEN_PACKAGE)
+                if (exportable)
+                    OutlinedButton(onClick = { host.exportWgt(false) }, enabled = !s.busy) { Text("Konvertieren (.${s.platform.fileExt} speichern)") }
+            }
         }
         if (s.busy) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -399,18 +429,23 @@ private fun ActionCard(s: UiState, c: TransferController, host: UiHost) {
 /** Reiter für die Zielplattform: Samsung (Tizen), LG (webOS), Android TV (Philips, Sony, TCL …). */
 @Composable
 private fun PlatformTabs(s: UiState, c: TransferController) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        TargetPlatform.entries.forEach { p ->
-            val active = s.platform == p
-            Surface(
-                color = if (active) Brand.accent else Brand.card,
-                border = BorderStroke(1.dp, if (active) Brand.accent else Brand.border),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.weight(1f).clickable(enabled = !s.busy) { c.setPlatform(p) },
-            ) {
-                Column(Modifier.padding(vertical = 10.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(p.tab, color = if (active) Brand.bg else Brand.text, fontWeight = FontWeight.Bold)
-                    Text(p.system, color = if (active) Brand.bg else Brand.muted, fontSize = 11.sp)
+    // Zwei Reihen à zwei Reiter, damit auch auf schmalen Handys alle vier gut lesbar bleiben
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        TargetPlatform.entries.chunked(2).forEach { reihe ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                reihe.forEach { p ->
+                    val active = s.platform == p
+                    Surface(
+                        color = if (active) Brand.accent else Brand.card,
+                        border = BorderStroke(1.dp, if (active) Brand.accent else Brand.border),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).clickable(enabled = !s.busy) { c.setPlatform(p) },
+                    ) {
+                        Column(Modifier.padding(vertical = 10.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(p.tab, color = if (active) Brand.bg else Brand.text, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(p.system, color = if (active) Brand.bg else Brand.muted, fontSize = 11.sp, maxLines = 1)
+                        }
+                    }
                 }
             }
         }

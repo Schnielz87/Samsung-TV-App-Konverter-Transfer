@@ -30,10 +30,21 @@ bestimmte App umgewandelt werden kann.
 |---|---|---|
 | **Samsung** | Samsung Smart TV (Tizen) | wandelt um in `.wgt`, signiert mit Ihrem Samsung-Zertifikat und installiert über den Entwicklermodus |
 | **LG** | LG Smart TV (webOS) | wandelt um in `.ipk` (Format von LGs Werkzeug ares) und installiert über LGs App „Developer Mode“ |
-| **Android TV** | Philips, Sony, TCL, Xiaomi, Sharp, Grundig … mit Android TV/Google TV, Fire TV Stick, Google TV Streamer | keine Umwandlung nötig: Die APK wird unverändert übertragen und installiert |
+| **Android TV** | Philips, Sony, TCL, Xiaomi, Sharp, Grundig, Panasonic (Fire TV) … mit Android TV/Google TV, Fire TV Stick, Google TV Streamer | keine Umwandlung nötig: Die APK wird unverändert übertragen und installiert |
+| **Titan OS** | Philips (Titan OS), AOC … | erzeugt eine HTML-Web-App (`.zip`) zum Einreichen über das offizielle Titan-OS-Partner-Portal (kein Entwicklermodus) |
 
-Nicht möglich sind Fernseher mit Titan OS (neuere Philips-Einstiegsmodelle), VIDAA (Hisense) und Roku. Diese Systeme
-erlauben keine Installation eigener Apps.
+Es gibt **ein** Programm (eine `.exe` fürs PC, eine `.apk` fürs Handy), das alle Hersteller über die Reiter abdeckt.
+Welche Ausgabedatei entsteht (`.wgt`, `.ipk`, APK unverändert, `.zip`), wählt die App automatisch je nach Reiter.
+Es gibt keine getrennten Apps oder Ordner pro Hersteller.
+
+Nicht möglich sind VIDAA (Hisense), Roku und Panasonic „my Home Screen“. Diese Systeme erlauben keine Installation
+eigener Apps; Lösung ist dort ein Android-TV-Stick (Fire TV, Google TV) am Fernseher.
+
+**Titan OS (Philips) einrichten:** Titan OS hat keinen Entwicklermodus. Erzeugen Sie im Reiter „Titan OS“ die Web-App
+(`.zip`), laden Sie deren Inhalt auf einen eigenen Webspace (HTTPS) und reichen Sie die Web-Adresse im Partner-Portal
+ein: unter [partners.titanos.tv](https://partners.titanos.tv) registrieren → „Add new app“ → Web-Adresse und Grafiken
+angeben → nach Prüfung und Freigabe ist die App auf allen Titan-OS-Fernsehern verfügbar. Eine Kurzanleitung liegt in
+der erzeugten `.zip`. Schneller ohne Portal: einen Android-TV-Stick anschließen (Reiter „Android TV“).
 
 **LG einmalig einrichten:**
 1. Installieren Sie im LG Content Store die App **„Developer Mode“**.

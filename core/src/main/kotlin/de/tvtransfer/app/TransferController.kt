@@ -23,6 +23,7 @@ import de.tvtransfer.stick.AndroidStick
 import de.tvtransfer.tv.SamsungTv
 import de.tvtransfer.tv.LgTv
 import de.tvtransfer.convert.WebOsBuilder
+import de.tvtransfer.convert.TitanOsBuilder
 import de.tvtransfer.tv.TvModel
 import de.tvtransfer.update.ReleaseInfo
 import de.tvtransfer.update.UpdateChecker
@@ -446,6 +447,20 @@ class TransferController(private val platform: Platform) {
         val s = _state.value
         val a = s.analysis ?: return@run fail("Keine Quelle gewählt.")
         if (s.platform == TargetPlatform.ANDROID_TV) return@run fail("Für Android TV ist keine Umwandlung nötig – die APK wird unverändert übertragen.")
+        if (s.platform == TargetPlatform.TITAN_OS) {
+            if (draft) { if (!a.canDraft) return@run fail("Für diese Datei ist kein Entwurf möglich.") }
+            else TargetPlatform.TITAN_OS.support(a).let { (ok, why) -> if (!ok) return@run fail(why) }
+            val web = buildTitanWebApp(a, draft) ?: return@run
+            targetDir.mkdirs()
+            val f = File(targetDir, (s.appName.ifBlank { a.displayName }).filter { it.isLetterOrDigit() || it in " -_" }.ifBlank { "App" } + ".zip")
+            f.writeBytes(web.zip)
+            _state.update { it.copy(lastWgt = f) }
+            onDone(f)
+            succeed((if (draft) "Titan-OS-Entwurf erzeugt (Oberfläche nachgebaut – Funktionen müssen nachprogrammiert werden)" else "Als HTML-Web-App für Philips Titan OS aufbereitet") +
+                ".\nGespeichert: ${_state.value.lastWgtLocation ?: f.absolutePath}\n" +
+                "Titan OS hat keinen Entwicklermodus: Inhalt der .zip auf einen eigenen Webspace (HTTPS) laden und die Web-Adresse im Titan-OS-Partner-Portal (partners.titanos.tv) einreichen. Kurzanleitung liegt in der .zip (TITAN-OS-EINREICHEN.txt).")
+            return@run
+        }
         if (s.platform == TargetPlatform.LG) {
             if (draft) { if (!a.canDraft) return@run fail("Für diese Datei ist kein Entwurf möglich.") }
             else TargetPlatform.LG.support(a).let { (ok, why) -> if (!ok) return@run fail(why) }
@@ -498,6 +513,21 @@ class TransferController(private val platform: Platform) {
         val lim = (_state.value.analysis?.findings.orEmpty() + check?.findings.orEmpty())
             .filter { it.status == Portability.LIMITED }.map { it.title }.distinct()
         return if (lim.isEmpty()) "" else " – mit Einschränkungen: ${lim.take(4).joinToString("; ")}${if (lim.size > 4) " …" else ""}"
+    }
+
+    // ------------------------------------------------------------------ Philips Titan OS
+
+    /** Erzeugt die Titan-OS-Web-App (.zip): Web-App wie für Samsung bauen, prüfen, dann für HTML-Hosting aufbereiten. */
+    private fun buildTitanWebApp(a: Analysis, draft: Boolean): TitanOsBuilder.WebApp? {
+        val wgt = if (!draft && a.type == SourceType.TIZEN_PACKAGE) a.source!!.readBytes() else {
+            val built = buildFor(a, draft)
+            validateOrFail(built.wgt, a) ?: return null
+            built.wgt
+        }
+        status("Bereite HTML-Web-App für Titan OS auf …")
+        val web = TitanOsBuilder.fromWgt(wgt, _state.value.appName.ifBlank { a.displayName })
+        log("Titan-OS-Web-App erstellt (${web.zip.size / 1024} KB, Startseite ${web.startPage}).")
+        return web
     }
 
     // ------------------------------------------------------------------ LG webOS
