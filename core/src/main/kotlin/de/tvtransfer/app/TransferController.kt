@@ -305,13 +305,25 @@ class TransferController(private val platform: Platform) {
     fun addHost(ip: String) = run("Prüfe $ip …") {
         val host = ip.trim()
         val found = Discovery.probe(host, 2000)
-        if (found.isEmpty()) {
-            fail("Unter $host wurde kein Samsung-Fernseher und kein Android-Stick gefunden. Ist das Gerät eingeschaltet und im selben WLAN?")
-        } else {
+        if (found.isNotEmpty()) {
             _state.update { s -> s.copy(devices = (found + s.devices).distinctBy { it.host to it.kind }) }
             select(found.first())
             saveSettings()
+            return@run
         }
+        val own = Discovery.localAddresses()
+        val sameSubnet = own.any { it.substringBeforeLast('.') == host.substringBeforeLast('.') }
+        val hint = buildString {
+            append("Unter $host wurde kein Gerät gefunden. ")
+            when {
+                own.isEmpty() -> append("Dieses Gerät ist in keinem WLAN. Bitte mit demselben WLAN wie der Fernseher/Stick verbinden (nicht über mobile Daten). ")
+                !sameSubnet -> append("Dieses Gerät hat ${own.joinToString()} – das ist ein anderes Netz als $host. Fernseher/Stick und dieses Gerät müssen im selben WLAN sein. ")
+                else -> append("Fernseher/Stick und dieses Gerät sind im selben Netzbereich. ")
+            }
+            append("Häufigste Ursache in öffentlichen bzw. Gäste-WLANs (Namen wie „Free WiFi …“, Hotel, Firma, Klinik): Das Netz verbietet, dass sich Geräte gegenseitig erreichen (Client-Isolation). Dann klappt es dort nicht – unabhängig von der IP. ")
+            append("Lösung: ein privates Heimnetz, oder einen eigenen WLAN-Hotspot (z. B. an einem zweiten Handy) öffnen und BEIDE Geräte damit verbinden. Außerdem prüfen: Gerät eingeschaltet und ADB-/USB-Debugging aktiv.")
+        }
+        fail(hint)
     }
 
     /** Reiter wechseln: passendes Gerät vorauswählen. */

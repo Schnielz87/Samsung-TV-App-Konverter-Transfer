@@ -17,8 +17,11 @@ object AndroidStick {
         BridgeConnection.connect(host, BridgeConnection.ADB_PORT, key, onAuthPrompt = onConfirmOnTv)
     } catch (e: BridgeException.Unreachable) {
         throw BridgeException.Closed(
-            "Der Stick ist nicht erreichbar. Bitte am Stick unter Einstellungen → Mein Fire TV/Info → Entwickleroptionen " +
-                "\"ADB-Debugging\" einschalten (Google TV: \"USB-Debugging\").",
+            "Der Stick ist nicht erreichbar. Bitte prüfen: (1) ADB-Debugging ist an (Einstellungen → Mein Fire TV/Info → " +
+                "Entwickleroptionen → „ADB-Debugging“; Google TV: „USB-Debugging“). (2) Stick und dieses Gerät sind im selben WLAN " +
+                "(nicht mobile Daten). (3) In öffentlichen bzw. Gäste-WLANs (z. B. „Free WiFi …“, Hotel, Firma) ist die Verbindung " +
+                "zwischen Geräten oft gesperrt (Client-Isolation) – dann hilft nur ein privates Heimnetz oder ein eigener WLAN-Hotspot, " +
+                "mit dem Sie Stick und Gerät verbinden.",
             e,
         )
     }
